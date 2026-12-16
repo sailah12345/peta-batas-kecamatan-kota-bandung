@@ -4,37 +4,411 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Peta Batas Kecamatan Kota Bandung</title>
 
+    <!-- Leaflet CSS -->
     <link rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
-    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #123c69;
+            color: white;
+            text-align: center;
+            padding: 22px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #123c69;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #20558a;
+        }
+
+        #map {
+            height: 75vh;
+            min-height: 450px;
+            width: 100%;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .info {
+            background: white;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 18px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <header>
-        <h2>PETA ADMINISTRASI KOTA BANDUNG</h2>
-        <p>Batas Wilayah Kecamatan Kota Bandung, Jawa Barat</p>
-    </header>
+<header>
+    <h1>PETA BATAS KECAMATAN</h1>
+    <p>KOTA BANDUNG - JAWA BARAT</p>
+</header>
 
-    <div class="toolbar">
+<div class="container">
+
+    <div class="info">
+        <b>Peta Administrasi Kota Bandung</b>
+        <p>Menampilkan batas wilayah administrasi kecamatan Kota Bandung.</p>
+    </div>
+
+    <div class="search-box">
         <input
             type="text"
             id="search"
             placeholder="Cari nama kecamatan..."
         >
-        <button onclick="resetMap()">Reset Peta</button>
+
+        <button onclick="cariKecamatan()">
+            Cari
+        </button>
+
+        <button onclick="resetPeta()">
+            Reset
+        </button>
     </div>
 
     <div id="map"></div>
 
-    <footer>
-        Sumber data: GeoJSON Batas Administrasi Kota Bandung
-    </footer>
+</div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="script.js"></script>
+<footer>
+    Peta Administrasi Kota Bandung |
+    Sumber peta dasar: OpenStreetMap
+</footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ===================================
+// MEMBUAT PETA
+// ===================================
+
+var map = L.map('map').setView(
+    [-6.9175, 107.6191], 12
+);
+
+// Peta dasar OpenStreetMap
+L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+    }
+).addTo(map);
+
+
+// ===================================
+// WARNA KECAMATAN
+// ===================================
+
+var colors = [
+    '#e74c3c',
+    '#3498db',
+    '#2ecc71',
+    '#f1c40f',
+    '#9b59b6',
+    '#1abc9c',
+    '#e67e22',
+    '#34495e',
+    '#ff7675',
+    '#74b9ff',
+    '#55efc4',
+    '#a29bfe',
+    '#fd79a8',
+    '#00cec9',
+    '#6c5ce7',
+    '#fab1a0',
+    '#81ecec',
+    '#badc58',
+    '#f6e58d',
+    '#686de0',
+    '#30336b',
+    '#eb4d4b',
+    '#22a6b3',
+    '#be2edd',
+    '#4834d4',
+    '#130f40',
+    '#7ed6df',
+    '#e056fd',
+    '#f0932b',
+    '#95afc0'
+];
+
+
+// ===================================
+// DATA GEOJSON
+// ===================================
+
+var geojsonLayer;
+var geojsonData;
+var selectedLayer;
+
+var urlGeoJSON =
+'data/kecamatan-bandung.geojson';
+
+
+// ===================================
+// MEMBACA NAMA KECAMATAN
+// ===================================
+
+function namaKecamatan(properties) {
+
+    var keys = [
+        'KECAMATAN',
+        'kecamatan',
+        'NAMOBJ',
+        'name',
+        'NAME_3',
+        'WADMKC',
+        'nama'
+    ];
+
+    for (var i = 0; i < keys.length; i++) {
+        if (properties[keys[i]]) {
+            return properties[keys[i]];
+        }
+    }
+
+    return 'Nama kecamatan tidak tersedia';
+}
+
+
+// ===================================
+// STYLE BATAS KECAMATAN
+// ===================================
+
+function style(feature) {
+
+    var index = geojsonData.features.indexOf(feature);
+
+    return {
+        color: '#ffffff',
+        weight: 2,
+        opacity: 1,
+        fillColor: colors[index % colors.length],
+        fillOpacity: 0.65
+    };
+}
+
+
+// ===================================
+// INTERAKSI PETA
+// ===================================
+
+function onEachFeature(feature, layer) {
+
+    var nama = namaKecamatan(feature.properties);
+
+    layer.bindPopup(
+        '<b>Kecamatan ' + nama + '</b><br>' +
+        'Kota Bandung, Jawa Barat'
+    );
+
+    layer.bindTooltip(nama, {
+        sticky: true
+    });
+
+    layer.on({
+
+        mouseover: function(e) {
+
+            e.target.setStyle({
+                weight: 4,
+                color: '#222',
+                fillOpacity: 0.9
+            });
+
+        },
+
+        mouseout: function(e) {
+
+            geojsonLayer.resetStyle(e.target);
+
+        },
+
+        click: function(e) {
+
+            selectedLayer = e.target;
+
+        }
+
+    });
+
+}
+
+
+// ===================================
+// MEMUAT GEOJSON
+// ===================================
+
+fetch(urlGeoJSON)
+
+.then(function(response) {
+
+    if (!response.ok) {
+        throw new Error('File GeoJSON tidak ditemukan');
+    }
+
+    return response.json();
+
+})
+
+.then(function(data) {
+
+    geojsonData = data;
+
+    geojsonLayer = L.geoJSON(data, {
+
+        style: style,
+
+        onEachFeature: onEachFeature
+
+    }).addTo(map);
+
+    map.fitBounds(geojsonLayer.getBounds());
+
+})
+
+.catch(function(error) {
+
+    console.error(error);
+
+    alert(
+        'Data batas kecamatan gagal dimuat. ' +
+        'Periksa lokasi file GeoJSON.'
+    );
+
+});
+
+
+// ===================================
+// PENCARIAN KECAMATAN
+// ===================================
+
+function cariKecamatan() {
+
+    var keyword = document
+        .getElementById('search')
+        .value
+        .toLowerCase()
+        .trim();
+
+    if (!geojsonLayer || !keyword) {
+        return;
+    }
+
+    var ditemukan = false;
+
+    geojsonLayer.eachLayer(function(layer) {
+
+        var nama = namaKecamatan(
+            layer.feature.properties
+        ).toLowerCase();
+
+        if (nama.includes(keyword)) {
+
+            map.fitBounds(layer.getBounds());
+
+            layer.openPopup();
+
+            ditemukan = true;
+
+        }
+
+    });
+
+    if (!ditemukan) {
+        alert('Kecamatan tidak ditemukan!');
+    }
+
+}
+
+
+// ===================================
+// RESET PETA
+// ===================================
+
+function resetPeta() {
+
+    document.getElementById('search').value = '';
+
+    if (geojsonLayer) {
+
+        map.fitBounds(geojsonLayer.getBounds());
+
+        geojsonLayer.eachLayer(function(layer) {
+            geojsonLayer.resetStyle(layer);
+        });
+
+    }
+
+}
+
+</script>
 
 </body>
 </html>
