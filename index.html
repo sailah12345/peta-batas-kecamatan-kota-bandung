@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Batas Kecamatan Kota Bandung</title>
+
+    <link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h2>PETA ADMINISTRASI KOTA BANDUNG</h2>
+        <p>Batas Wilayah Kecamatan Kota Bandung, Jawa Barat</p>
+    </header>
+
+    <div class="toolbar">
+        <input
+            type="text"
+            id="search"
+            placeholder="Cari nama kecamatan..."
+        >
+        <button onclick="resetMap()">Reset Peta</button>
+    </div>
+
+    <div id="map"></div>
+
+    <footer>
+        Sumber data: GeoJSON Batas Administrasi Kota Bandung
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
