@@ -2,222 +2,305 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Peta Batas Kecamatan Kota Bandung</title>
+<title>GIS Batas Kecamatan Kota Bandung</title>
 
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+}
 
-        header {
-            background: #123c69;
-            color: white;
-            text-align: center;
-            padding: 22px;
-        }
+/* HEADER */
+.header {
+    background: linear-gradient(120deg,#102f50,#176b87);
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
 
-        header h1 {
-            font-size: 24px;
-            margin-bottom: 8px;
-        }
+.header h1 {
+    font-size: 25px;
+    letter-spacing: 1px;
+}
 
-        .container {
-            padding: 15px;
-        }
+.header p {
+    margin-top: 8px;
+    font-size: 14px;
+}
 
-        .search-box {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
+/* INFORMASI */
+.info-bar {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    background: white;
+    padding: 15px;
+    box-shadow: 0 2px 6px #0001;
+}
 
-        input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
+.info-item {
+    text-align: center;
+    padding: 8px;
+}
 
-        button {
-            background: #123c69;
-            color: white;
-            border: none;
-            padding: 12px 18px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
+.info-item h3 {
+    color: #176b87;
+    font-size: 22px;
+}
 
-        button:hover {
-            background: #20558a;
-        }
+.info-item p {
+    color: #666;
+    font-size: 12px;
+}
 
-        #map {
-            height: 75vh;
-            min-height: 450px;
-            width: 100%;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-        }
+/* TOOLBAR */
+.toolbar {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    background: #fff;
+}
 
-        .info {
-            background: white;
-            padding: 12px;
-            margin-bottom: 12px;
-            border-radius: 6px;
-        }
+.toolbar input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    outline: none;
+}
 
-        footer {
-            text-align: center;
-            padding: 15px;
-            color: #666;
-            font-size: 13px;
-        }
+.toolbar button {
+    background: #176b87;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
 
-        @media(max-width: 600px) {
-            header h1 {
-                font-size: 18px;
-            }
+.toolbar button:hover {
+    background: #102f50;
+}
 
-            .search-box {
-                flex-direction: column;
-            }
-        }
-    </style>
+/* LAYOUT PETA */
+.map-container {
+    display: flex;
+    padding: 15px;
+    gap: 15px;
+}
+
+#map {
+    flex: 1;
+    height: 70vh;
+    min-height: 450px;
+    border-radius: 10px;
+    border: 2px solid white;
+    box-shadow: 0 3px 12px #0002;
+}
+
+/* LEGENDA */
+.legend {
+    width: 230px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    max-height: 70vh;
+    overflow-y: auto;
+    box-shadow: 0 3px 12px #0002;
+}
+
+.legend h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #123c69;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.color-box {
+    width: 17px;
+    height: 17px;
+    border: 1px solid #777;
+    border-radius: 3px;
+}
+
+/* FOOTER */
+.footer {
+    background: #102f50;
+    color: white;
+    text-align: center;
+    padding: 17px;
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    .map-container {
+        flex-direction: column;
+    }
+
+    .legend {
+        width: 100%;
+        max-height: 250px;
+    }
+
+    #map {
+        height: 65vh;
+    }
+
+    .header h1 {
+        font-size: 19px;
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<header>
-    <h1>PETA BATAS KECAMATAN</h1>
-    <p>KOTA BANDUNG - JAWA BARAT</p>
-</header>
+<!-- HEADER -->
+<div class="header">
+    <h1>PETA ADMINISTRASI KOTA BANDUNG</h1>
+    <p>Sistem Informasi Geografis Batas Wilayah Kecamatan</p>
+    <p>Provinsi Jawa Barat</p>
+</div>
 
-<div class="container">
+<!-- INFORMASI -->
+<div class="info-bar">
 
-    <div class="info">
-        <b>Peta Administrasi Kota Bandung</b>
-        <p>Menampilkan batas wilayah administrasi kecamatan Kota Bandung.</p>
+    <div class="info-item">
+        <h3>30</h3>
+        <p>Jumlah Kecamatan</p>
     </div>
 
-    <div class="search-box">
-        <input
-            type="text"
-            id="search"
-            placeholder="Cari nama kecamatan..."
-        >
-
-        <button onclick="cariKecamatan()">
-            Cari
-        </button>
-
-        <button onclick="resetPeta()">
-            Reset
-        </button>
+    <div class="info-item">
+        <h3>Bandung</h3>
+        <p>Kota Administrasi</p>
     </div>
 
-    <div id="map"></div>
+    <div class="info-item">
+        <h3>Jawa Barat</h3>
+        <p>Provinsi</p>
+    </div>
 
 </div>
 
-<footer>
-    Peta Administrasi Kota Bandung |
-    Sumber peta dasar: OpenStreetMap
-</footer>
+<!-- PENCARIAN -->
+<div class="toolbar">
 
-<!-- Leaflet JS -->
+    <input
+        type="text"
+        id="search"
+        placeholder="Masukkan nama kecamatan..."
+    >
+
+    <button onclick="searchDistrict()">
+        Cari Kecamatan
+    </button>
+
+    <button onclick="resetMap()">
+        Reset Peta
+    </button>
+
+</div>
+
+<!-- PETA DAN LEGENDA -->
+<div class="map-container">
+
+    <div id="map"></div>
+
+    <div class="legend">
+        <h3>LEGENDA KECAMATAN</h3>
+        <div id="legend-list">
+            <p>Memuat data kecamatan...</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    Sistem Informasi Geografis | Peta Batas Kecamatan Kota Bandung
+    <br><br>
+    Peta dasar © OpenStreetMap contributors
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 
-// ===================================
-// MEMBUAT PETA
-// ===================================
+// ====================================
+// INISIALISASI PETA
+// ====================================
 
-var map = L.map('map').setView(
-    [-6.9175, 107.6191], 12
+const map = L.map('map').setView(
+    [-6.9175,107.6191],12
 );
 
-// Peta dasar OpenStreetMap
 L.tileLayer(
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
-        attribution: '&copy; OpenStreetMap',
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
     }
 ).addTo(map);
 
 
-// ===================================
-// WARNA KECAMATAN
-// ===================================
+// ====================================
+// DAFTAR WARNA KECAMATAN
+// ====================================
 
-var colors = [
-    '#e74c3c',
-    '#3498db',
-    '#2ecc71',
-    '#f1c40f',
-    '#9b59b6',
-    '#1abc9c',
-    '#e67e22',
-    '#34495e',
-    '#ff7675',
-    '#74b9ff',
-    '#55efc4',
-    '#a29bfe',
-    '#fd79a8',
-    '#00cec9',
-    '#6c5ce7',
-    '#fab1a0',
-    '#81ecec',
-    '#badc58',
-    '#f6e58d',
-    '#686de0',
-    '#30336b',
-    '#eb4d4b',
-    '#22a6b3',
-    '#be2edd',
-    '#4834d4',
-    '#130f40',
-    '#7ed6df',
-    '#e056fd',
-    '#f0932b',
-    '#95afc0'
+const colors = [
+    '#e74c3c','#3498db','#2ecc71',
+    '#f1c40f','#9b59b6','#1abc9c',
+    '#e67e22','#34495e','#ff7675',
+    '#74b9ff','#55efc4','#a29bfe',
+    '#fd79a8','#00cec9','#6c5ce7',
+    '#fab1a0','#81ecec','#badc58',
+    '#f6e58d','#686de0','#30336b',
+    '#eb4d4b','#22a6b3','#be2edd',
+    '#4834d4','#130f40','#7ed6df',
+    '#e056fd','#f0932b','#95afc0'
 ];
 
 
-// ===================================
+// ====================================
 // DATA GEOJSON
-// ===================================
+// ====================================
 
-var geojsonLayer;
-var geojsonData;
-var selectedLayer;
+let districtLayer;
+let districtData;
 
-var urlGeoJSON =
+const geojsonURL =
 'data/kecamatan-bandung.geojson';
 
 
-// ===================================
-// MEMBACA NAMA KECAMATAN
-// ===================================
+// ====================================
+// NAMA KECAMATAN
+// ====================================
 
-function namaKecamatan(properties) {
+function getDistrictName(properties) {
 
-    var keys = [
+    const keys = [
         'KECAMATAN',
         'kecamatan',
         'NAMOBJ',
@@ -227,49 +310,61 @@ function namaKecamatan(properties) {
         'nama'
     ];
 
-    for (var i = 0; i < keys.length; i++) {
-        if (properties[keys[i]]) {
-            return properties[keys[i]];
+    for (const key of keys) {
+
+        if (properties[key]) {
+            return properties[key];
         }
+
     }
 
     return 'Nama kecamatan tidak tersedia';
 }
 
 
-// ===================================
-// STYLE BATAS KECAMATAN
-// ===================================
+// ====================================
+// STYLE PETA
+// ====================================
 
-function style(feature) {
+function districtStyle(feature) {
 
-    var index = geojsonData.features.indexOf(feature);
+    const index =
+    districtData.features.indexOf(feature);
 
     return {
         color: '#ffffff',
         weight: 2,
         opacity: 1,
         fillColor: colors[index % colors.length],
-        fillOpacity: 0.65
+        fillOpacity: 0.7
     };
+
 }
 
 
-// ===================================
-// INTERAKSI PETA
-// ===================================
+// ====================================
+// INTERAKSI KECAMATAN
+// ====================================
 
-function onEachFeature(feature, layer) {
+function onEachDistrict(feature, layer) {
 
-    var nama = namaKecamatan(feature.properties);
+    const name =
+    getDistrictName(feature.properties);
 
-    layer.bindPopup(
-        '<b>Kecamatan ' + nama + '</b><br>' +
-        'Kota Bandung, Jawa Barat'
-    );
+    layer.bindPopup(`
+        <div style="min-width:170px">
+            <h3 style="color:#176b87">
+                Kecamatan ${name}
+            </h3>
+            <hr>
+            <p>Kota Bandung</p>
+            <p>Provinsi Jawa Barat</p>
+        </div>
+    `);
 
-    layer.bindTooltip(nama, {
-        sticky: true
+    layer.bindTooltip(name, {
+        permanent: false,
+        direction: 'center'
     });
 
     layer.on({
@@ -282,17 +377,13 @@ function onEachFeature(feature, layer) {
                 fillOpacity: 0.9
             });
 
+            e.target.bringToFront();
+
         },
 
         mouseout: function(e) {
 
-            geojsonLayer.resetStyle(e.target);
-
-        },
-
-        click: function(e) {
-
-            selectedLayer = e.target;
+            districtLayer.resetStyle(e.target);
 
         }
 
@@ -301,112 +392,186 @@ function onEachFeature(feature, layer) {
 }
 
 
-// ===================================
-// MEMUAT GEOJSON
-// ===================================
+// ====================================
+// MEMUAT DATA GEOJSON
+// ====================================
 
-fetch(urlGeoJSON)
+fetch(geojsonURL)
 
-.then(function(response) {
+.then(response => {
 
     if (!response.ok) {
-        throw new Error('File GeoJSON tidak ditemukan');
+        throw new Error('GeoJSON tidak ditemukan');
     }
 
     return response.json();
 
 })
 
-.then(function(data) {
+.then(data => {
 
-    geojsonData = data;
+    districtData = data;
 
-    geojsonLayer = L.geoJSON(data, {
+    districtLayer = L.geoJSON(data, {
 
-        style: style,
+        style: districtStyle,
 
-        onEachFeature: onEachFeature
+        onEachFeature: onEachDistrict
 
     }).addTo(map);
 
-    map.fitBounds(geojsonLayer.getBounds());
+    map.fitBounds(districtLayer.getBounds());
+
+    createLegend();
 
 })
 
-.catch(function(error) {
+.catch(error => {
 
     console.error(error);
 
-    alert(
-        'Data batas kecamatan gagal dimuat. ' +
-        'Periksa lokasi file GeoJSON.'
-    );
+    document.getElementById('legend-list').innerHTML =
+    '<p style="color:red">Data GeoJSON gagal dimuat.</p>';
+
+    alert('Periksa file data/kecamatan-bandung.geojson');
 
 });
 
 
-// ===================================
-// PENCARIAN KECAMATAN
-// ===================================
+// ====================================
+// MEMBUAT LEGENDA OTOMATIS
+// ====================================
 
-function cariKecamatan() {
+function createLegend() {
 
-    var keyword = document
-        .getElementById('search')
-        .value
-        .toLowerCase()
-        .trim();
+    const legend =
+    document.getElementById('legend-list');
 
-    if (!geojsonLayer || !keyword) {
-        return;
-    }
+    legend.innerHTML = '';
 
-    var ditemukan = false;
+    districtData.features.forEach((feature,index) => {
 
-    geojsonLayer.eachLayer(function(layer) {
+        const name =
+        getDistrictName(feature.properties);
 
-        var nama = namaKecamatan(
-            layer.feature.properties
-        ).toLowerCase();
+        const item =
+        document.createElement('div');
 
-        if (nama.includes(keyword)) {
+        item.className = 'legend-item';
+
+        const colorBox =
+        document.createElement('div');
+
+        colorBox.className = 'color-box';
+
+        colorBox.style.background =
+        colors[index % colors.length];
+
+        const label =
+        document.createElement('span');
+
+        label.textContent = name;
+
+        item.appendChild(colorBox);
+        item.appendChild(label);
+
+        item.style.cursor = 'pointer';
+
+        item.onclick = function() {
+
+            const layer = districtLayer.getLayers()[index];
 
             map.fitBounds(layer.getBounds());
 
             layer.openPopup();
 
-            ditemukan = true;
+        };
+
+        legend.appendChild(item);
+
+    });
+
+}
+
+
+// ====================================
+// PENCARIAN KECAMATAN
+// ====================================
+
+function searchDistrict() {
+
+    const keyword =
+    document.getElementById('search')
+    .value.toLowerCase().trim();
+
+    if (!districtLayer || !keyword) {
+        return;
+    }
+
+    let found = false;
+
+    districtLayer.eachLayer(layer => {
+
+        const name =
+        getDistrictName(layer.feature.properties)
+        .toLowerCase();
+
+        if (name.includes(keyword)) {
+
+            map.fitBounds(layer.getBounds());
+
+            layer.openPopup();
+
+            found = true;
 
         }
 
     });
 
-    if (!ditemukan) {
+    if (!found) {
+
         alert('Kecamatan tidak ditemukan!');
+
     }
 
 }
 
 
-// ===================================
+// ====================================
 // RESET PETA
-// ===================================
+// ====================================
 
-function resetPeta() {
+function resetMap() {
 
     document.getElementById('search').value = '';
 
-    if (geojsonLayer) {
+    if (districtLayer) {
 
-        map.fitBounds(geojsonLayer.getBounds());
+        map.fitBounds(districtLayer.getBounds());
 
-        geojsonLayer.eachLayer(function(layer) {
-            geojsonLayer.resetStyle(layer);
+        districtLayer.eachLayer(layer => {
+
+            districtLayer.resetStyle(layer);
+
         });
 
     }
 
 }
+
+
+// ====================================
+// ENTER UNTUK PENCARIAN
+// ====================================
+
+document.getElementById('search')
+.addEventListener('keypress', function(e) {
+
+    if (e.key === 'Enter') {
+        searchDistrict();
+    }
+
+});
 
 </script>
 
